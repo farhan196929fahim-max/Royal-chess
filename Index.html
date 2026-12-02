@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101820">
+<title>ROYAL CHESS</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#101820;
+  --panel:#192630;
+  --gold:#d8b46a;
+  --text:#f5f1e8;
+  --light:#eadcc2;
+  --dark:#76917f;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#263b47,#101820 65%);
+  color:var(--text);
+  font-family:Inter,sans-serif;
+  min-height:100vh;
+}
+
+button{font:inherit;cursor:pointer}
+
+.app{
+  width:min(100%,520px);
+  margin:auto;
+  padding:22px 16px 35px;
+}
+
+header{text-align:center;margin-bottom:24px}
+
+.logo{
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:6px;
+  font-weight:700;
+}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:39px;
+  letter-spacing:2px;
+  margin:7px 0;
+}
+
+.subtitle{
+  color:#9baab0;
+  font-size:11px;
+  letter-spacing:3px;
+}
+
+.panel{
+  background:linear-gradient(145deg,#21323c,#17242d);
+  border:1px solid #ffffff13;
+  border-radius:20px;
+  padding:17px;
+  box-shadow:0 15px 40px #0005;
+  margin-bottom:17px;
+}
+
+.status{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  font-size:13px;
+}
+
+.turn{
+  color:var(--gold);
+  font-weight:700;
+}
+
+.board-wrap{
+  padding:7px;
+  background:#080f14;
+  border-radius:12px;
+  box-shadow:0 12px 35px #0008;
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  width:100%;
+  aspect-ratio:1;
+  overflow:hidden;
+  border-radius:5px;
+}
+
+.square{
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  aspect-ratio:1;
+  font-size:clamp(27px,9vw,49px);
+  user-select:none;
+  cursor:pointer;
+}
+
+.light{background:var(--light)}
+.dark{background:var(--dark)}
+
+.square.selected{
+  background:#e9c75c!important;
+}
+
+.square.last{
+  box-shadow:inset 0 0 0 4px #e4c15b99;
+}
+
+.square.possible::after{
+  content:"";
+  position:absolute;
+  width:23%;
+  height:23%;
+  border-radius:50%;
+  background:#172b3480;
+}
+
+.square.capture::after{
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:4px solid #b34b42aa;
+  border-radius:50%;
+}
+
+.piece{
+  position:relative;
+  z-index:2;
+  line-height:1;
+  filter:drop-shadow(0 3px 2px #0004);
+}
+
+.white-piece{
+  color:#fffdf2;
+  text-shadow:1px 2px 2px #17212a;
+}
+
+.black-piece{
+  color:#20252b;
+  text-shadow:0 1px 1px #fff8;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:16px;
+}
+
+.action{
+  background:#293c47;
+  color:#f4eee1;
+  border:1px solid #ffffff14;
+  border-radius:11px;
+  padding:12px 5px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.action:active{transform:scale(.97)}
+
+.gold{
+  background:linear-gradient(135deg,#e7c77e,#ad8441);
+  color:#182129;
+  border:0;
+}
+
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  color:var(--gold);
+  margin:0 0 13px;
+}
+
+.modes{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.mode{
+  border:1px solid #ffffff18;
+  background:#243640;
+  border-radius:13px;
+  padding:17px 8px;
+  color:white;
+  text-align:center;
+}
+
+.mode strong{display:block;margin-top:8px;font-size:13px}
+.mode span{font-size:23px}
+
+select{
+  width:100%;
+  background:#243640;
+  color:white;
+  border:1px solid #ffffff20;
+  padding:13px;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+
+.info{
+  font-size:12px;
+  color:#9eabb0;
+  text-align:center;
+  line-height:1.7;
+}
+
+#promotion{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+}
+
+.promotion-box{
+  background:#20323d;
+  border-radius:18px;
+  padding:25px;
+  text-align:center;
+}
+
+.promotion-box button{
+  background:#354c58;
+  border:0;
+  border-radius:9px;
+  font-size:35px;
+  margin:5px;
+  padding:10px;
+  color:white;
+}
+
+footer{
+  text-align:center;
+  color:#7e9199;
+  font-size:10px;
+  letter-spacing:2px;
+  margin-top:25px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">THE ULTIMATE CHESS EXPERIENCE</div>
+  <h1>ROYAL CHESS</h1>
+  <div class="subtitle">STRATEGY · INTELLIGENCE · LEGACY</div>
+</header>
+
+<div class="panel">
+  <div class="status">
+    <span id="gameStatus">Ready to play</span>
+    <span class="turn" id="turn">WHITE TO MOVE</span>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="controls">
+    <button class="action" onclick="undo()">↶ Undo</button>
+    <button class="action" onclick="resetGame()">⟳ Restart</button>
+    <button class="action" onclick="flipBoard()">⇅ Flip</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 class="section-title">Game Modes</h2>
+  <div class="modes">
+    <button class="mode" onclick="startMode('local')">
+      <span>♟♙</span>
+      <strong>Local Multiplayer</strong>
+    </button>
+    <button class="mode" onclick="startMode('computer')">
+      <span>♚</span>
+      <strong>Computer Mode</strong>
+    </button>
+    <button class="mode" onclick="onlineMode()">
+      <span>🌐</span>
+      <strong>Online Chess</strong>
+    </button>
+    <button class="mode" onclick="resetGame()">
+      <span>🏆</span>
+      <strong>New Game</strong>
+    </button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2 class="section-title">Customize Your Chess</h2>
+
+  <label>Board Theme</label>
+  <select id="theme" onchange="changeTheme()">
+    <option value="classic">Classic Green</option>
+    <option value="blue">Royal Blue</option>
+    <option value="brown">Wooden Brown</option>
+    <option value="purple">Royal Purple</option>
+    <option value="mono">Monochrome</option>
+  </select>
+
+  <label>Piece Style</label>
+  <select id="pieceStyle" onchange="render()">
+    <option value="classic">Classic Pieces</option>
+    <option value="modern">Modern Pieces</option>
+  </select>
+
+  <label>Board Orientation</label>
+  <button class="action gold" style="width:100%" onclick="flipBoard()">Change Board Orientation</button>
+</div>
+
+<div class="panel">
+  <h2 class="section-title">Game Information</h2>
+  <div class="info" id="information">
+    Welcome to Royal Chess.<br>
+    Select a game mode to begin.
+  </div>
+</div>
+
+<footer>ROYAL CHESS © 2026 · PREMIUM EDITION</footer>
+</div>
+
+<div id="promotion">
+  <div class="promotion-box">
+    <h3>Choose Promotion</h3>
+    <div id="promotionOptions"></div>
+  </div>
+</div>
+
+<script>
+const symbols={
+ w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
+ b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
+};
+
+const initial=[
+"rnbqkbnr",
+"pppppppp",
+"........",
+"........",
+"........",
+"........",
+"PPPPPPPP",
+"RNBQKBNR"
+];
+
+let board=initial.map(r=>r.split(""));
+let whiteTurn=true;
+let selected=null;
+let legal=[];
+let history=[];
+let flipped=false;
+let mode="local";
+let pendingPromotion=null;
+let lastMove=null;
+let enPassant=null;
+let castling={K:true,Q:true,k:true,q:true};
+
+function color(p){
+ return p==="."?null:(p===p.toUpperCase()?"w":"b");
+}
+
+function type(p){return p.toLowerCase()}
+
+function inside(r,c){
+ return r>=0&&r<8&&c>=0&&c<8;
+}
+
+function snapshot(){
+ return {
+  board:board.map(r=>[...r]),
+  whiteTurn,castling:{...castling},
+  enPassant,lastMove:lastMove?{...lastMove}:null
+ };
+}
+
+function restore(s){
+ board=s.board.map(r=>[...r]);
+ whiteTurn=s.whiteTurn;
+ castling={...s.castling};
+ enPassant=s.enPassant;
+ lastMove=s.lastMove;
+ selected=null;
+ legal=[];
+ render();
+}
+
+function attacks(r,c,by){
+ const pawnDir=by==="w"?-1:1;
+ for(const dc of [-1,1]){
+  let rr=r-pawnDir,cc=c+dc;
+  if(inside(rr,cc)&&board[rr][cc]===(by==="w"?"P":"p"))return true;
+ }
+ const knights=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+ for(const [dr,dc] of knights){
+  let rr=r+dr,cc=c+dc;
+  if(inside(rr,cc)&&board[rr][cc]===(by==="w"?"N":"n"))return true;
+ }
+ for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+  for(let i=1;i<8;i++){
+   let rr=r+dr*i,cc=c+dc*i;
+   if(!inside(rr,cc))break;
+   let p=board[rr][cc];
+   if(p!=="."){
+    if(color(p)===by){
+     let t=type(p);
+     if(i===1&&t==="k")return true;
+     if((dr===0||dc===0)&&(t==="q"||t==="r"))return true;
+     if(dr!==0&&dc!==0&&(t==="q"||t==="b"))return true;
+    }
+    break;
+   }
+  }
+ }
+ return false;
+}
+
+function findKing(side){
+ let k=side==="w"?"K":"k";
+ for(let r=0;r<8;r++)
+ for(let c=0;c<8;c++)
+ if(board[r][c]===k)return [r,c];
+ return null;
+}
+
+function inCheck(side){
+ let k=findKing(side);
+ return !k||attacks(k[0],k[1],side==="w"?"b":"w");
+}
+
+function pseudo(r,c){
+ let p=board[r][c],side=color(p),t=type(p),out=[];
+ if(!side)return out;
+
+ const add=(rr,cc)=>{
+  if(!inside(rr,cc))return false;
+  let target=board[rr][cc];
+  if(target!=="."&&color(target)===side)return false;
+  if(type(target)==="k")return false;
+  out.push([rr,cc]);
+  return target===".";
+ };
+
+ if(t==="p"){
+  let d=side==="w"?-1:1;
+  let start=side==="w"?6:1;
+  if(inside(r+d,c)&&board[r+d][c]==="."){
+   out.push([r+d,c]);
+   if(r===start&&board[r+2*d][c]===".")out.push([r+2*d,c]);
+  }
+  for(let dc of [-1,1]){
+   let rr=r+d,cc=c+dc;
+   if(!inside(rr,cc))continue;
+   if(board[rr][cc]!=="."&&color(board[rr][cc])!==side)
+    out.push([rr,cc]);
+   if(enPassant&&enPassant[0]===rr&&enPassant[1]===cc)
+    out.push([rr,cc]);
+  }
+ }
+
+ if(t==="n"){
+  for(let [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])
+   add(r+dr,c+dc);
+ }
+
+ if(t==="b"||t==="r"||t==="q"){
+  let dirs=[];
+  if(t!=="b")dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+  if(t!=="r")dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+  for(let [dr,dc] of dirs){
+   for(let i=1;i<8;i++){
+    if(!add(r+dr*i,c+dc*i))break;
+   }
+  }
+ }
+
+ if(t==="k"){
+  for(let dr=-1;dr<=1;dr++)
+  for(let dc=-1;dc<=1;dc++)
+   if(dr||dc)add(r+dr,c+dc);
+
+  let row=side==="w"?7:0;
+  let enemy=side==="w"?"b":"w";
+  if(r===row&&c===4&&!inCheck(side)){
+   let ks=side==="w"?"K":"k";
+   let qs=side==="w"?"Q":"q";
+   if(castling[ks]&&board[row][7]===(side==="w"?"R":"r")&&
+   board[row][5]==="."&&board[row][6]==="."&&
+   !attacks(row,5,enemy)&&!attacks(row,6,enemy))
+    out.push([row,6]);
+   if(castling[qs]&&board[row][0]===(side==="w"?"R":"r")&&
+   board[row][1]==="."&&board[row][2]==="."&&board[row][3]==="."&&
+   !attacks(row,3,enemy)&&!attacks(row,2,enemy))
+    out.push([row,2]);
+  }
+ }
+ return out;
+}
+
+function legalMoves(r,c){
+ let side=color(board[r][c]);
+ return pseudo(r,c).filter(([rr,cc])=>{
+  let old=board[rr][cc],piece=board[r][c];
+  let oldEp=enPassant;
+  board[rr][cc]=piece;
+  board[r][c]=".";
+  if(type(piece)==="p"&&oldEp&&rr===oldEp[0]&&cc===oldEp[1]&&old===".")
+   board[rr+(side==="w"?1:-1)][cc]=".";
+  let safe=!inCheck(side);
+  board[r][c]=piece;
+  board[rr][cc]=old;
+  if(type(piece)==="p"&&oldEp&&rr===oldEp[0]&&cc===oldEp[1]&&old===".")
+   board[rr+(side==="w"?1:-1)][cc]=side==="w"?"p":"P";
+  enPassant=oldEp;
+  return safe;
+ });
+}
+
+function allMoves(side){
+ let result=[];
+ for(let r=0;r<8;r++)
+ for(let c=0;c<8;c++)
+ if(color(board[r][c])===side)
+ for(let m of legalMoves(r,c))
+ result.push({from:[r,c],to:m});
+ return result;
+}
+
+function move(fr,fc,tr,tc,promotion="q"){
+ let piece=board[fr][fc],side=color(piece);
+ history.push(snapshot());
+
+ let target=board[tr][tc];
+ if(type(piece)==="p"&&enPassant&&tr===enPassant[0]&&tc===enPassant[1]&&target===".")
+  board[tr+(side==="w"?1:-1)][tc]=".";
+
+ if(type(piece)==="k"&&Math.abs(tc-fc)===2){
+  if(tc===6){
+   board[tr][5]=board[tr][7];
+   board[tr][7]=".";
+  }else{
+   board[tr][3]=board[tr][0];
+   board[tr][0]=".";
+  }
+ }
+
+ board[tr][tc]=piece;
+ board[fr][fc]=".";
+
+ if(type(piece)==="p"&&(tr===0||tr===7))
+  board[tr][tc]=side==="w"?promotion.toUpperCase():promotion;
+
+ if(piece==="K")castling.K=castling.Q=false;
+ if(piece==="k")castling.k=castling.q=false;
+ if(fr===7&&fc===0||tr===7&&tc===0)castling.Q=false;
+ if(fr===7&&fc===7||tr===7&&tc===7)castling.K=false;
+ if(fr===0&&fc===0||tr===0&&tc===0)castling.q=false;
+ if(fr===0&&fc===7||tr===0&&tc===7)castling.k=false;
+
+ enPassant=null;
+ if(type(piece)==="p"&&Math.abs(tr-fr)===2)
+  enPassant=[(tr+fr)/2,fc];
+
+ lastMove={from:[fr,fc],to:[tr,tc]};
+ whiteTurn=!whiteTurn;
+ selected=null;
+ legal=[];
+ render();
+ checkGame();
+ if(mode==="computer"&&!whiteTurn){
+  setTimeout(computerMove,350);
+ }
+}
+
+function clickSquare(r,c){
+ if(pendingPromotion)return;
+ if(mode==="computer"&&!whiteTurn)return;
+
+ let p=board[r][c];
+ if(selected){
+  let valid=legal.find(m=>m[0]===r&&m[1]===c);
+  if(valid){
+   let piece=board[selected[0]][selected[1]];
+   if(type(piece)==="p"&&(r===0||r===7)){
+    pendingPromotion={from:[...selected],to:[r,c]};
+    showPromotion(color(piece));
+    return;
+   }
+   move(selected[0],selected[1],r,c);
+   return;
+  }
+ }
+ if(p!=="."&&color(p)===(whiteTurn?"w":"b")){
+  selected=[r,c];
+  legal=legalMoves(r,c);
+ }else{
+  selected=null;legal=[];
+ }
+ render();
+}
+
+function showPromotion(side){
+ let el=document.getElementById("promotion");
+ let options=document.getElementById("promotionOptions");
+ options.innerHTML="";
+ for(let t of ["q","r","b","n"]){
+  let b=document.createElement("button");
+  b.textContent=symbols[side][t];
+  b.onclick=()=>{
+   let m=pendingPromotion;
+   pendingPromotion=null;
+   el.style.display="none";
+   move(m.from[0],m.from[1],m.to[0],m.to[1],t);
+  };
+  options.appendChild(b);
+ }
+ el.style.display="flex";
+}
+
+function render(){
+ const el=document.getElementById("board");
+ el.innerHTML="";
+ for(let i=0;i<64;i++){
+  let rr=Math.floor(i/8),cc=i%8;
+  let r=flipped?7-rr:rr;
+  let c=flipped?7-cc:cc;
+  let sq=document.createElement("div");
+  sq.className="square "+((r+c)%2===0?"light":"dark");
+  if(selected&&selected[0]===r&&selected[1]===c)sq.classList.add("selected");
+  if(lastMove&&(
+   lastMove.from[0]===r&&lastMove.from[1]===c||
+   lastMove.to[0]===r&&lastMove.to[1]===c
+  ))sq.classList.add("last");
+
+  if(legal.some(m=>m[0]===r&&m[1]===c)){
+   sq.classList.add(board[r][c]==="."?"possible":"capture");
+  }
+
+  let p=board[r][c];
+  if(p!=="."){
+   let span=document.createElement("span");
+   span.className="piece "+(color(p)==="w"?"white-piece":"black-piece");
+   span.textContent=symbols[color(p)][type(p)];
+   sq.appendChild(span);
+  }
+  sq.onclick=()=>clickSquare(r,c);
+  el.appendChild(sq);
+ }
+ document.getElementById("turn").textContent=whiteTurn?"WHITE TO MOVE":"BLACK TO MOVE";
+}
+
+function checkGame(){
+ let side=whiteTurn?"w":"b";
+ let moves=allMoves(side);
+ let check=inCheck(side);
+ if(moves.length===0){
+  document.getElementById("gameStatus").textContent=check?"CHECKMATE":"STALEMATE";
+  document.getElementById("information").textContent=check?
+   (whiteTurn?"Black wins!":"White wins!"):"The game is a draw.";
+ }else{
+  document.getElementById("gameStatus").textContent=check?"CHECK!":"Game in progress";
+  document.getElementById("information").textContent=check?
+   "Your king is under attack.":"Make your next strategic move.";
+ }
+}
+
+function undo(){
+ if(!history.length)return;
+ restore(history.pop());
+ if(mode==="computer"&&!whiteTurn&&history.length)restore(history.pop());
+ document.getElementById("gameStatus").textContent="Move undone";
+}
+
+function resetGame(){
+ board=initial.map(r=>r.split(""));
+ whiteTurn=true;
+ selected=null;
+ legal=[];
+ history=[];
+ lastMove=null;
+ enPassant=null;
+ castling={K:true,Q:true,k:true,q:true};
+ pendingPromotion=null;
+ document.getElementById("promotion").style.display="none";
+ document.getElementById("gameStatus").textContent="New game started";
+ render();
+}
+
+function flipBoard(){
+ flipped=!flipped;
+ render();
+}
+
+function startMode(m){
+ mode=m;
+ resetGame();
+ document.getElementById("information").textContent=
+ m==="computer"?"Computer mode. You play as White.":"Local multiplayer. Both players share this device.";
+}
+
+function onlineMode(){
+ document.getElementById("information").textContent=
+ "Online multiplayer requires a connected real-time game server and player matchmaking. This standalone version does not connect players online.";
+ alert("Online multiplayer requires a server connection.");
+}
+
+function changeTheme(){
+ let t=document.getElementById("theme").value;
+ let themes={
+  classic:["#eadcc2","#76917f"],
+  blue:["#dce8ef","#547b9b"],
+  brown:["#ead1aa","#956443"],
+  purple:["#e7d9ee","#80638e"],
+  mono:["#eeeeee","#777777"]
+ };
+ document.documentElement.style.setProperty("--light",themes[t][0]);
+ document.documentElement.style.setProperty("--dark",themes[t][1]);
+}
+
+function computerMove(){
+ if(mode!=="computer"||whiteTurn)return;
+ let moves=allMoves("b");
+ if(!moves.length)return;
+ let captures=moves.filter(m=>board[m.to[0]][m.to[1]]!==".");
+ let choices=captures.length?captures:moves;
+ let m=choices[Math.floor(Math.random()*choices.length)];
+ move(m.from[0],m.from[1],m.to[0],m.to[1]);
+}
+
+render();
+</script>
+</body>
+</html>
